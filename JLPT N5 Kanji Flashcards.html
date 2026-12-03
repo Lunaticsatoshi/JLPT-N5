@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JLPT N5 Kanji Flashcards</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8f5;--fg:#1f1d1a;--mut:#6b665f;--card:#fff;--line:#e2ddd5;--acc:#c0392b;--ok:#2e7d32}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1917;--fg:#f0ece6;--mut:#a39d94;--card:#262421;--line:#3a3733;--acc:#ff7a6b;--ok:#6fcf74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1917;--fg:#f0ece6;--mut:#a39d94;--card:#262421;--line:#3a3733;--acc:#ff7a6b;--ok:#6fcf74;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:4px 0 12px}
+.tabs,.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.stat{color:var(--mut);font-size:13px;margin:12px 0}
+.scene{perspective:1000px;margin:8px 0 14px}
+.card{position:relative;height:340px;transform-style:preserve-3d;transition:transform .45s;cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.back{transform:rotateY(180deg)}
+.big{font-size:120px;line-height:1.1;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif}
+.hint{color:var(--mut);font-size:13px;margin-top:10px}
+.lab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-top:12px}
+.rd{font-size:22px;margin-top:2px}
+.mean{font-size:20px;font-weight:600;margin-bottom:2px}
+.mid{font-size:48px;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;margin-bottom:4px}
+.nav{display:flex;gap:8px;justify-content:space-between}
+.nav button{flex:1}
+.good{border-color:var(--ok);color:var(--ok)}
+.bad{border-color:var(--acc);color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.wrap{overflow-x:auto}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.k{font-size:24px}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>JLPT N5 Kanji Flashcards</h1>
+<div class="tabs">
+<button id="tc" class="on">Cards</button>
+<button id="tl">Full list</button>
+</div>
+
+<section id="cards">
+<div class="row" style="margin-top:12px">
+<button id="mode">Kanji → readings</button>
+<button id="shuf">Shuffle</button>
+<button id="rev">Review missed (0)</button>
+</div>
+<div class="stat" id="stat"></div>
+<div class="scene"><div class="card" id="card">
+<div class="face" id="front"></div>
+<div class="face back" id="back"></div>
+</div></div>
+<div class="nav">
+<button id="prev">Previous</button>
+<button id="miss" class="bad">Missed</button>
+<button id="got" class="good">Got it</button>
+<button id="next">Next</button>
+</div>
+<p class="hint" style="text-align:center">Tap the card to flip. Keys: space flips, arrows move.</p>
+</section>
+
+<section id="list" class="hide">
+<div class="wrap"><table><thead><tr><th>Kanji</th><th>Meaning</th><th>On'yomi</th><th>Kun'yomi</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+</main>
+<script>
+const RAW=`一|one|イチ、イツ|ひと(つ)
+二|two|ニ|ふた(つ)
+三|three|サン|み(つ)
+四|four|シ|よ(つ)、よん
+五|five|ゴ|いつ(つ)
+六|six|ロク|む(つ)
+七|seven|シチ|なな(つ)、なの
+八|eight|ハチ|や(つ)
+九|nine|キュウ、ク|ここの(つ)
+十|ten|ジュウ|とお
+百|hundred|ヒャク|—
+千|thousand|セン|ち
+万|ten thousand|マン、バン|—
+円|yen|エン|まる(い)
+日|day, sun|ニチ、ジツ|ひ、か
+月|month, moon|ゲツ、ガツ|つき
+年|year|ネン|とし
+時|time, hour|ジ|とき
+分|minute, part|ブン、フン、ブ|わ(ける)、わ(かる)
+半|half|ハン|なか(ば)
+今|now|コン、キン|いま
+毎|every|マイ|—
+週|week|シュウ|—
+間|interval|カン、ケン|あいだ、ま
+午|noon|ゴ|—
+前|before, front|ゼン|まえ
+後|after, behind|ゴ、コウ|のち、うし(ろ)、あと
+人|person|ジン、ニン|ひと
+男|man|ダン、ナン|おとこ
+女|woman|ジョ、ニョ|おんな
+子|child|シ、ス|こ
+父|father|フ|ちち
+母|mother|ボ|はは
+友|friend|ユウ|とも
+先|previous, ahead|セン|さき
+生|life, birth|セイ、ショウ|い(きる)、う(まれる)、なま
+学|study|ガク|まな(ぶ)
+校|school|コウ|—
+名|name|メイ、ミョウ|な
+語|language|ゴ|かた(る)
+本|book, origin|ホン|もと
+何|what|カ|なに、なん
+目|eye|モク|め
+耳|ear|ジ|みみ
+口|mouth|コウ、ク|くち
+手|hand|シュ|て
+足|foot, leg|ソク|あし、た(りる)
+上|above|ジョウ|うえ、あ(がる)、のぼ(る)
+下|below|カ、ゲ|した、さ(がる)、くだ(る)
+左|left|サ|ひだり
+右|right|ウ、ユウ|みぎ
+中|middle|チュウ|なか
+外|outside|ガイ、ゲ|そと、はず(す)
+北|north|ホク|きた
+南|south|ナン|みなみ
+東|east|トウ|ひがし
+西|west|セイ、サイ|にし
+山|mountain|サン|やま
+川|river|セン|かわ
+田|rice field|デン|た
+木|tree|モク、ボク|き
+林|grove|リン|はやし
+森|forest|シン|もり
+水|water|スイ|みず
+火|fire|カ|ひ
+土|earth|ド、ト|つち
+金|gold, money|キン、コン|かね
+天|heaven, sky|テン|あめ、あま
+気|spirit, air|キ、ケ|—
+雨|rain|ウ|あめ
+空|sky, empty|クウ|そら、あ(く)
+花|flower|カ|はな
+国|country|コク|くに
+町|town|チョウ|まち
+駅|station|エキ|—
+店|shop|テン|みせ
+会|meet|カイ、エ|あ(う)
+社|company, shrine|シャ|やしろ
+電|electricity|デン|—
+車|car|シャ|くるま
+大|big|ダイ、タイ|おお(きい)
+小|small|ショウ|ちい(さい)、こ、お
+高|tall, expensive|コウ|たか(い)
+安|cheap, safe|アン|やす(い)
+長|long|チョウ|なが(い)
+新|new|シン|あたら(しい)、あら(た)
+古|old|コ|ふる(い)
+白|white|ハク、ビャク|しろ(い)
+多|many|タ|おお(い)
+少|few|ショウ|すく(ない)、すこ(し)
+食|eat|ショク|た(べる)、く(う)
+飲|drink|イン|の(む)
+見|see|ケン|み(る)
+聞|hear, ask|ブン、モン|き(く)
+行|go|コウ、ギョウ|い(く)、おこな(う)
+来|come|ライ|く(る)、き
+出|exit|シュツ、スイ|で(る)、だ(す)
+入|enter|ニュウ|はい(る)、い(れる)
+立|stand|リツ|た(つ)
+休|rest|キュウ|やす(む)
+書|write|ショ|か(く)
+読|read|ドク|よ(む)
+話|speak|ワ|はな(す)、はなし
+言|say|ゲン、ゴン|い(う)、こと
+買|buy|バイ|か(う)`;
+const ALL=RAW.split("\n").map(l=>{const p=l.split("|");return{k:p[0],m:p[1],on:p[2],kun:p[3]}});
+let deck=ALL.slice(),i=0,mode=0,missed=new Set(),got=new Set(),reviewing=false;
+const $=id=>document.getElementById(id);
+function render(){
+  const c=deck[i];
+  $("card").classList.remove("flip");
+  const kanjiSide='<div class="big">'+c.k+'</div><div class="hint">Tap to flip</div>';
+  const readSide='<div class="mean">'+c.m+'</div><div class="mid">'+c.k+'</div><div class="lab">On\u2019yomi</div><div class="rd">'+c.on+'</div><div class="lab">Kun\u2019yomi</div><div class="rd">'+c.kun+'</div>';
+  const meanSide='<div class="mean" style="font-size:30px">'+c.m+'</div><div class="hint">Tap to flip</div>';
+  if(mode===0){$("front").innerHTML=kanjiSide;$("back").innerHTML=readSide}
+  else{$("front").innerHTML=meanSide;$("back").innerHTML='<div class="big">'+c.k+'</div><div class="lab">On\u2019yomi</div><div class="rd">'+c.on+'</div><div class="lab">Kun\u2019yomi</div><div class="rd">'+c.kun+'</div>'}
+  $("stat").textContent=(i+1)+" / "+deck.length+" \u00b7 Got it: "+got.size+" \u00b7 Missed: "+missed.size+(reviewing?" \u00b7 reviewing missed":"");
+  $("rev").textContent="Review missed ("+missed.size+")";
+}
+function go(d){i=(i+d+deck.length)%deck.length;render()}
+function flip(){$("card").classList.toggle("flip")}
+$("card").onclick=flip;
+$("next").onclick=()=>go(1);
+$("prev").onclick=()=>go(-1);
+$("got").onclick=()=>{const k=deck[i].k;got.add(k);missed.delete(k);go(1)};
+$("miss").onclick=()=>{const k=deck[i].k;missed.add(k);got.delete(k);go(1)};
+$("mode").onclick=()=>{mode=1-mode;$("mode").textContent=mode?"Meaning \u2192 kanji + readings":"Kanji \u2192 readings";render()};
+$("shuf").onclick=()=>{reviewing=false;deck=ALL.slice();for(let a=deck.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[deck[a],deck[b]]=[deck[b],deck[a]]}i=0;render()};
+$("rev").onclick=()=>{if(reviewing){reviewing=false;deck=ALL.slice();i=0;render();return}
+  const d=ALL.filter(x=>missed.has(x.k));if(!d.length)return;reviewing=true;deck=d;i=0;render()};
+document.addEventListener("keydown",e=>{if(e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
+$("tb").innerHTML=ALL.map(c=>"<tr><td class=k>"+c.k+"</td><td>"+c.m+"</td><td>"+c.on+"</td><td>"+c.kun+"</td></tr>").join("");
+function tab(c){$("cards").classList.toggle("hide",!c);$("list").classList.toggle("hide",c);$("tc").classList.toggle("on",c);$("tl").classList.toggle("on",!c)}
+$("tc").onclick=()=>tab(true);$("tl").onclick=()=>tab(false);
+render();
+</script>
+</body>
+</html>
